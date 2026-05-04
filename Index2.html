@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quantum Research Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 p-10 font-mono">
+    <div class="max-w-4xl mx-auto">
+        <header class="border-b border-slate-700 pb-6 mb-10 text-center">
+            <h1 class="text-3xl font-bold text-cyan-400 uppercase tracking-tighter">Molecular Simulation Hub</h1>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <!-- Form Section -->
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-xl">
+                <div class="mb-4">
+                    <label class="block text-xs text-slate-400 mb-2">ATOMS (e.g. H, H)</label>
+                    <input type="text" id="atoms" value="H, H" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-cyan-300">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs text-slate-400 mb-2">COORDINATES (X,Y,Z per atom)</label>
+                    <textarea id="coords" rows="3" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-cyan-300">0,0,0, 0,0,0.74</textarea>
+                </div>
+                <button onclick="runSim()" id="runBtn" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded font-bold uppercase transition">Run Calculation</button>
+            </div>
+
+            <!-- History Section -->
+            <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-xl">
+                <div class="p-3 bg-slate-700 text-xs font-bold uppercase">Recent Computations</div>
+                <div class="p-4 overflow-y-auto max-h-[300px]">
+                    <table class="w-full text-xs text-left">
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        async function fetchHistory() {
+            const res = await fetch(`${API}/history`);
+            const data = await res.json();
+            document.getElementById('historyBody').innerHTML = data.map(row => `
+                <tr class="border-b border-slate-700">
+                    <td class="py-2 text-cyan-400 font-bold">${row.molecule_str}</td>
+                    <td class="py-2 text-emerald-400">${row.energy.toFixed(6)} Ha</td>
+                </tr>
+            `).join('');
+        }
+
+        async function runSim() {
+            const btn = document.getElementById('runBtn');
+            const atoms = document.getElementById('atoms').value.split(',').map(s => s.trim());
+            const coords = document.getElementById('coords').value.split(',').map(s => parseFloat(s.trim()));
+            
+            btn.disabled = true; btn.innerText = "WAITING FOR QPU...";
+
+            try {
+                await fetch(`${API}/simulate`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ atoms, coords })
+                });
+                fetchHistory();
+            } catch (e) { alert("API Offline"); }
+
+            btn.disabled = false; btn.innerText = "Run Calculation";
+        }
+        fetchHistory();
+    </script>
+</body>
+</html>
