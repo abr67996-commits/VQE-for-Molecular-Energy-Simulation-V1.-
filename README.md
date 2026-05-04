@@ -2,7 +2,7 @@ Molecular VQE Simulator (Prototype)
 This repository contains a full-stack Molecular Variational Quantum Eigensolver (VQE) Simulator. Built as a technical "warm-up," the project establishes a robust data pipeline that bridges a modern web interface with quantum chemistry logic.
 
 Project Overview
-The core intent was to design a research-grade tool capable of running on standard hardware (8GB RAM) without the performance issues typically associated with heavy scientific computing. To ensure stability on Windows, the project currently uses a deterministic mathematical model to mimic molecular energy behavior. This keeps the system responsive with a near-zero CPU footprint, as seen in Screenshot 2026-05-04 151103.png.
+The core intent was to design a research-grade tool capable of running on standard hardware (8GB RAM) without the performance issues typically associated with heavy scientific computing. To ensure stability on Windows, the project currently uses a deterministic mathematical model to mimic molecular energy behavior. This keeps the system responsive with a near-zero CPU footprint.
 
 Key Features
 Asynchronous API: Built with FastAPI to handle concurrent simulation requests efficiently.
